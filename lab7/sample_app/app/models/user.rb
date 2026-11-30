@@ -11,7 +11,12 @@ class User < ApplicationRecord
 
   validates :password, presence: true, length: { minimum: 6 }
 
-
+  # Проверяет, совпадает ли введенный пароль с хешем в базе
+  def authenticate(submitted_password)
+    BCrypt::Password.new(password_digest) == submitted_password
+  rescue BCrypt::Errors::InvalidHash
+    false
+  end
   def self.digest(string)
     cost = ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
     BCrypt::Password.create(string, cost: cost)
